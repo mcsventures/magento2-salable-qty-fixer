@@ -31,16 +31,22 @@ Magento has a fix, but only on the command line: `bin/magento inventory:reservat
 Errors and every compensation are written to `var/log/salable_qty_fixer.log`.
 
 <!-- mcm-screenshots:start -->
+## Video guide
+
+[![Salable Qty Fixer for Magento 2 video guide](docs/guide-poster.jpg)](docs/guide.mp4)
+
+Click the image to watch the video guide (MP4).
+
 ## Screenshots
 
-![Salable Qty Fixer for Magento 2: Admin menu](docs/admin-menu.png)
-*Admin menu*
+![Salable Qty Fixer for Magento 2: Salable Qty Check in the Catalog menu](docs/admin-menu.png)
+*Salable Qty Check in the Catalog menu* The check page sits under Catalog, Inventory, next to Products and Categories, so whoever looks after stock can find it.
 
-![Salable Qty Fixer for Magento 2: Check page no msi](docs/check-page-no-msi.png)
-*Check page no msi*
+![Salable Qty Fixer for Magento 2: The check page on a store without Magento Inventory](docs/check-page-no-msi.png)
+*The check page on a store without Magento Inventory* On a store without Magento Inventory (MSI) the page says so and does nothing. With MSI it lists orders whose stock reservations do not add up, by SKU.
 
-![Salable Qty Fixer for Magento 2: Settings](docs/settings.png)
-*Settings*
+![Salable Qty Fixer for Magento 2: Weekly check, email report and compensations](docs/settings.png)
+*Weekly check, email report and compensations* Choose batch size and time limit, run the check weekly by cron and email a report when problems are found. Fixing them with compensations stays off until you allow it.
 
 ![Salable Qty Fixer for Magento 2, step by step](docs/flow.gif)
 
