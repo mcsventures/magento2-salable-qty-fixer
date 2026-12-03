@@ -1,0 +1,220 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Mconnect\SalableQtyFixer\ViewModel\Check $viewModel */
+$viewModel = $block->getData('view_model');
+$enabled = $viewModel->isModuleEnabled();
+$unavailable = $viewModel->getUnavailableReason();
+$lastRun = $viewModel->getLastRun();
+$canCompensate = $viewModel->canCompensate();
+$blockReason = $viewModel->getCompensateBlockReason();
+$ordersFilter = $viewModel->getOrderFilter();
+$statusFilter = $viewModel->getStatusFilter();
+$skuFilter = $viewModel->getSkuFilter();
+$page = $viewModel->getCurrentPage();
+$lastPage = $viewModel->getLastPage();
+$total = $viewModel->getTotal();
+$rows = $viewModel->getRows();
+$log = $viewModel->getRecentLog();
+$confirmConfig = [
+    'Mconnect_SalableQtyFixer/js/confirm-form' => [
+        'title' => (string)__('Create compensations'),
+        'message' => (string)__('Add compensation reservations for %1 selected rows? This changes salable quantity. Each row is checked again before it is saved, and every compensation is logged with your username.'),
+    ],
+];
+?>
+<?php if (!$enabled): ?>
+    <div class="message message-warning">
+        <div><?= $escaper->escapeHtml(__('Salable Qty Fixer is disabled. Enable it in Stores > Configuration > M-Connect Media > Salable Qty Fixer.')) ?></div>
+    </div>
+<?php endif; ?>
+<?php if ($unavailable !== ''): ?>
+    <div class="message message-notice">
+        <div><?= $escaper->escapeHtml($unavailable) ?> <?= $escaper->escapeHtml(__('This module only works with Magento Inventory. It does nothing on this store.')) ?></div>
+    </div>
+<?php endif; ?>
+<?php if ($lastRun && !empty($lastRun['partial'])): ?>
+    <div class="message message-warning">
+        <div><?= $escaper->escapeHtml(__('The last check stopped at the time limit, so the list below is incomplete. Run bin/magento mconnect:salable-qty:check for a full check.')) ?></div>
+    </div>
+<?php endif; ?>
+<?php if ($lastRun && !empty($lastRun['truncated'])): ?>
+    <div class="message message-warning">
+        <div><?= $escaper->escapeHtml(__('The last check found more than %1 rows. Only the first %1 are shown.', \Mconnect\SalableQtyFixer\Model\Checker::MAX_ROWS)) ?></div>
+    </div>
+<?php endif; ?>
+
+<div class="admin__data-grid-header">
+    <p>
+        <?php if ($lastRun): ?>
+            <?= $escaper->escapeHtml(__(
+                'Last check: %1 (%2), %3 seconds, %4 rows in %5 orders.',
+                $viewModel->formatDate((string)$lastRun['finished_at']),
+                (string)$lastRun['trigger'],
+                (string)$lastRun['seconds'],
+                (string)$lastRun['rows'],
+                (string)$lastRun['orders']
+            )) ?>
+        <?php else: ?>
+            <?= $escaper->escapeHtml(__('No check has run yet.')) ?>
+        <?php endif; ?>
+    </p>
+    <p><?= $escaper->escapeHtml(__('Every order writes a negative reservation and every shipment, cancellation or refund writes the matching positive one. Rows below are orders where they do not add up, so the salable quantity of the SKU is off by the difference. The check is the same one bin/magento inventory:reservation:list-inconsistencies runs.')) ?></p>
+    <?php if ($enabled && $unavailable === ''): ?>
+        <form method="post" action="<?= $escaper->escapeUrl($viewModel->getRunUrl()) ?>">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
+            <button type="submit" class="action-primary"><span><?= $escaper->escapeHtml(__('Run check now')) ?></span></button>
+        </form>
+    <?php endif; ?>
+</div>
+
+<form method="get" action="<?= $escaper->escapeUrl($viewModel->getFilterFormUrl()) ?>" class="admin__data-grid-header">
+    <p>
+        <strong><?= $escaper->escapeHtml(__('Orders:')) ?></strong>
+        <?php foreach (['' => __('All'), 'open' => __('Open orders'), 'final' => __('Complete, closed or canceled')] as $value => $label): ?>
+            <?php $value = (string)$value; ?>
+            <?php if ($ordersFilter === $value): ?>
+                <strong><?= $escaper->escapeHtml($label) ?></strong>
+            <?php else: ?>
+                <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl(['orders' => $value, 'p' => 1])) ?>"><?= $escaper->escapeHtml($label) ?></a>
+            <?php endif; ?>
+            &nbsp;
+        <?php endforeach; ?>
+        &nbsp;|&nbsp;
+        <strong><?= $escaper->escapeHtml(__('Status:')) ?></strong>
+        <?php foreach (['0' => __('Open'), '1' => __('Compensated'), '' => __('All')] as $value => $label): ?>
+            <?php $value = (string)$value; ?>
+            <?php if ($statusFilter === $value): ?>
+                <strong><?= $escaper->escapeHtml($label) ?></strong>
+            <?php else: ?>
+                <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl(['status' => $value === '' ? 'all' : $value, 'p' => 1])) ?>"><?= $escaper->escapeHtml($label) ?></a>
+            <?php endif; ?>
+            &nbsp;
+        <?php endforeach; ?>
+    </p>
+    <p>
+        <input type="hidden" name="orders" value="<?= $escaper->escapeHtmlAttr($ordersFilter) ?>"/>
+        <input type="hidden" name="status" value="<?= $escaper->escapeHtmlAttr($statusFilter === '' ? 'all' : $statusFilter) ?>"/>
+        <label for="mconnect-sqf-sku"><?= $escaper->escapeHtml(__('SKU contains')) ?></label>
+        <input type="text" id="mconnect-sqf-sku" class="admin__control-text" name="sku" value="<?= $escaper->escapeHtmlAttr($skuFilter) ?>"/>
+        <button type="submit" class="action-secondary"><span><?= $escaper->escapeHtml(__('Filter')) ?></span></button>
+        &nbsp;|&nbsp; <?= $escaper->escapeHtml(__('%1 rows', $total)) ?>
+    </p>
+</form>
+
+<?php if ($blockReason !== '' && $total > 0): ?>
+    <div class="message message-notice">
+        <div><?= $escaper->escapeHtml(__('Read-only view.')) ?> <?= $escaper->escapeHtml($blockReason) ?></div>
+    </div>
+<?php endif; ?>
+
+<form method="post" action="<?= $escaper->escapeUrl($viewModel->getCompensateUrl()) ?>"
+      data-mage-init="<?= $escaper->escapeHtmlAttr((string)json_encode($confirmConfig)) ?>">
+    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
+    <div class="admin__data-grid-wrap">
+        <table class="data-grid">
+            <thead>
+            <tr>
+                <?php if ($canCompensate): ?>
+                    <th class="data-grid-th"><input type="checkbox" data-role="select-all" title="<?= $escaper->escapeHtmlAttr(__('Select all on this page')) ?>"/></th>
+                <?php endif; ?>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Order #')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Order Status')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Stock ID')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('SKU')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Expected')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Found')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Difference')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Compensation')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Status')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Detected')) ?></th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php if (!$total): ?>
+                <tr class="data-grid-tr-no-data">
+                    <td class="empty-text" colspan="<?= $canCompensate ? 11 : 10 ?>"><?= $escaper->escapeHtml($lastRun ? __('No rows match. Salable quantity matches the orders for everything the last check covered.') : __('Run the check to see results.')) ?></td>
+                </tr>
+            <?php else: ?>
+                <?php foreach ($rows as $row): ?>
+                    <?php $isOpen = $viewModel->isOpen((int)$row->getData('status')); ?>
+                    <tr>
+                        <?php if ($canCompensate): ?>
+                            <td>
+                                <?php if ($isOpen): ?>
+                                    <input type="checkbox" name="issue_ids[]" value="<?= (int)$row->getData('issue_id') ?>"/>
+                                <?php endif; ?>
+                            </td>
+                        <?php endif; ?>
+                        <td><?= $escaper->escapeHtml((string)$row->getData('order_increment_id')) ?></td>
+                        <td><?= $escaper->escapeHtml((string)$row->getData('order_status')) ?></td>
+                        <td><?= (int)$row->getData('stock_id') ?></td>
+                        <td><?= $escaper->escapeHtml((string)$row->getData('sku')) ?></td>
+                        <td><?= $escaper->escapeHtml($viewModel->formatQty($row->getData('expected_qty'))) ?></td>
+                        <td><?= $escaper->escapeHtml($viewModel->formatQty($row->getData('reserved_qty'))) ?></td>
+                        <td><?= $escaper->escapeHtml($viewModel->formatQty($row->getData('difference'))) ?></td>
+                        <td><strong><?= $escaper->escapeHtml($viewModel->formatQty($row->getData('compensation_qty'))) ?></strong></td>
+                        <td>
+                            <?php if ($isOpen): ?>
+                                <span class="grid-severity-major"><span><?= $escaper->escapeHtml(__('Open')) ?></span></span>
+                            <?php else: ?>
+                                <span class="grid-severity-notice"><span><?= $escaper->escapeHtml(__('Compensated by %1', (string)$row->getData('compensated_by'))) ?></span></span>
+                            <?php endif; ?>
+                        </td>
+                        <td><?= $escaper->escapeHtml($viewModel->formatDate((string)$row->getData('detected_at'))) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+    <?php if ($canCompensate && $total > 0): ?>
+        <p>
+            <button type="submit" class="action-primary"><span><?= $escaper->escapeHtml(__('Create compensations for selected rows')) ?></span></button>
+        </p>
+    <?php endif; ?>
+</form>
+
+<?php if ($lastPage > 1): ?>
+    <div class="admin__data-grid-pager-wrap">
+        <?php if ($page > 1): ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl(['p' => 1])) ?>"><?= $escaper->escapeHtml(__('First')) ?></a>
+            &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getPageUrl(['p' => $page - 1])) ?>"><?= $escaper->escapeHtml(__('Previous')) ?></a>
+        <?php endif; ?>
+        &nbsp;<?= $escaper->escapeHtml(__('Page %1 of %2', $page, $lastPage)) ?>&nbsp;
+        <?php if ($page < $lastPage): ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl(['p' => $page + 1])) ?>"><?= $escaper->escapeHtml(__('Next')) ?></a>
+            &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getPageUrl(['p' => $lastPage])) ?>"><?= $escaper->escapeHtml(__('Last')) ?></a>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>
+
+<?php if ($log): ?>
+    <h2 class="page-title"><?= $escaper->escapeHtml(__('Recent compensations')) ?></h2>
+    <div class="admin__data-grid-wrap">
+        <table class="data-grid">
+            <thead>
+            <tr>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Time')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Admin')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Order #')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('SKU')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Stock ID')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Quantity')) ?></th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($log as $entry): ?>
+                <tr>
+                    <td><?= $escaper->escapeHtml($viewModel->formatDate((string)$entry['created_at'])) ?></td>
+                    <td><?= $escaper->escapeHtml((string)$entry['admin_user']) ?></td>
+                    <td><?= $escaper->escapeHtml((string)$entry['order_increment_id']) ?></td>
+                    <td><?= $escaper->escapeHtml((string)$entry['sku']) ?></td>
+                    <td><?= (int)$entry['stock_id'] ?></td>
+                    <td><?= $escaper->escapeHtml($viewModel->formatQty($entry['quantity'])) ?></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+<?php endif; ?>

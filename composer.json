@@ -1,0 +1,26 @@
+{
+    "name": "mconnect/module-salable-qty-fixer",
+    "description": "Finds wrong Magento 2 salable quantity caused by reservations left open by orders, shows them in the admin and creates the same compensation reservations as the core CLI, with a guard and an audit log.",
+    "type": "magento2-module",
+    "license": "MIT",
+    "version": "1.0.0",
+    "keywords": ["magento", "magento2", "inventory", "msi", "salable-quantity", "reservations"],
+    "homepage": "https://www.mconnectmedia.com/magento-2-salable-qty-fixer.html",
+    "require": {
+        "php": ">=7.4",
+        "magento/framework": "*",
+        "magento/module-backend": "*",
+        "magento/module-catalog": "*",
+        "magento/module-config": "*",
+        "magento/module-email": "*",
+        "magento/module-sales": "*",
+        "magento/module-store": "*"
+    },
+    "suggest": {
+        "magento/module-inventory-reservation-cli": "Required for the check and the compensations (part of Magento Inventory, MSI)."
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {"Mconnect\\SalableQtyFixer\\": ""}
+    }
+}

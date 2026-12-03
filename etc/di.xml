@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <virtualType name="Mconnect\SalableQtyFixer\Logger\Handler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/salable_qty_fixer.log</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Mconnect\SalableQtyFixer\Logger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">salable_qty_fixer</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="file" xsi:type="object">Mconnect\SalableQtyFixer\Logger\Handler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="Mconnect\SalableQtyFixer\Model\Checker">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\SalableQtyFixer\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\SalableQtyFixer\Model\Compensator">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\SalableQtyFixer\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\SalableQtyFixer\Model\ReportSender">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\SalableQtyFixer\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\SalableQtyFixer\Cron\WeeklyCheck">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\SalableQtyFixer\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\SalableQtyFixer\Cron\CleanLog">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\SalableQtyFixer\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\SalableQtyFixer\Console\Command\CheckCommand">
+        <arguments>
+            <argument name="checker" xsi:type="object">Mconnect\SalableQtyFixer\Model\Checker\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="mconnect_salable_qty_check" xsi:type="object">Mconnect\SalableQtyFixer\Console\Command\CheckCommand</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

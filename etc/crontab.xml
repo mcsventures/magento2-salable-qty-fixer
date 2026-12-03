@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="mconnect_salable_qty_fixer_weekly_check" instance="Mconnect\SalableQtyFixer\Cron\WeeklyCheck" method="execute">
+            <schedule>30 2 * * 0</schedule>
+        </job>
+        <job name="mconnect_salable_qty_fixer_clean_log" instance="Mconnect\SalableQtyFixer\Cron\CleanLog" method="execute">
+            <schedule>45 3 * * *</schedule>
+        </job>
+    </group>
+</config>

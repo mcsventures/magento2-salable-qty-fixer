@@ -1,0 +1,27 @@
+<!--@subject {{trans "Salable Qty Fixer: %rows reservation problems found" rows=$rows}} @-->
+<!--@vars {
+"var rows":"Rows Found",
+"var orders":"Orders Affected",
+"var checked_at":"Check Finished At",
+"var shown":"Rows Shown",
+"var partial":"Partial Check",
+"var table_rows|raw":"Table Rows"
+} @-->
+
+<p>{{trans "The weekly salable quantity check found reservations that do not match their orders. These rows lower the salable quantity of the products below."}}</p>
+
+<table cellpadding="4" cellspacing="0" border="0">
+    <tr><td><strong>{{trans "Rows found"}}</strong></td><td>{{var rows|escape}}</td></tr>
+    <tr><td><strong>{{trans "Orders affected"}}</strong></td><td>{{var orders|escape}}</td></tr>
+    <tr><td><strong>{{trans "Check finished"}}</strong></td><td>{{var checked_at|escape}}</td></tr>
+    <tr><td><strong>{{trans "Stopped at the time limit"}}</strong></td><td>{{var partial|escape}}</td></tr>
+</table>
+
+<p>{{trans "First %shown rows (order, order status, stock ID, SKU, compensation):" shown=$shown}}</p>
+
+<table cellpadding="4" cellspacing="0" border="1">
+    <tr><th>{{trans "Order"}}</th><th>{{trans "Status"}}</th><th>{{trans "Stock"}}</th><th>{{trans "SKU"}}</th><th>{{trans "Compensation"}}</th></tr>
+    {{var table_rows|raw}}
+</table>
+
+<p>{{trans "Review and fix them in the admin under Catalog > Inventory > Salable Qty Check. Nothing was changed by this check."}}</p>

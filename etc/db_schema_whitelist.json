@@ -1,0 +1,49 @@
+{
+    "mconnect_salable_qty_issue": {
+        "column": {
+            "issue_id": true,
+            "order_id": true,
+            "order_increment_id": true,
+            "order_status": true,
+            "order_is_final": true,
+            "stock_id": true,
+            "sku": true,
+            "expected_qty": true,
+            "reserved_qty": true,
+            "difference": true,
+            "compensation_qty": true,
+            "status": true,
+            "detected_at": true,
+            "compensated_at": true,
+            "compensated_by": true
+        },
+        "index": {
+            "MCONNECT_SALABLE_QTY_ISSUE_STATUS": true,
+            "MCONNECT_SALABLE_QTY_ISSUE_SKU": true,
+            "MCONNECT_SALABLE_QTY_ISSUE_ORDER_INCREMENT_ID": true,
+            "MCONNECT_SALABLE_QTY_ISSUE_ORDER_IS_FINAL": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "mconnect_salable_qty_compensation": {
+        "column": {
+            "log_id": true,
+            "order_id": true,
+            "order_increment_id": true,
+            "stock_id": true,
+            "sku": true,
+            "quantity": true,
+            "admin_user": true,
+            "created_at": true
+        },
+        "index": {
+            "MCONNECT_SALABLE_QTY_COMPENSATION_CREATED_AT": true,
+            "MCONNECT_SALABLE_QTY_COMPENSATION_SKU": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

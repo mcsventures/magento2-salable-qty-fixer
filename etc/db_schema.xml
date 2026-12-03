@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="mconnect_salable_qty_issue" resource="default" engine="innodb" comment="M-Connect Salable Qty Check Result">
+        <column xsi:type="int" name="issue_id" unsigned="true" nullable="false" identity="true" comment="Issue ID"/>
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="true" identity="false" comment="Order Entity ID"/>
+        <column xsi:type="varchar" name="order_increment_id" nullable="false" length="50" default="" comment="Order Increment ID"/>
+        <column xsi:type="varchar" name="order_status" nullable="false" length="32" default="" comment="Order Status"/>
+        <column xsi:type="smallint" name="order_is_final" unsigned="true" nullable="false" identity="false" default="0" comment="1 Complete Closed or Canceled"/>
+        <column xsi:type="int" name="stock_id" unsigned="true" nullable="false" identity="false" default="0" comment="Stock ID"/>
+        <column xsi:type="varchar" name="sku" nullable="false" length="64" default="" comment="SKU"/>
+        <column xsi:type="decimal" name="expected_qty" scale="4" precision="12" unsigned="false" nullable="false" default="0" comment="Expected Reservation Sum"/>
+        <column xsi:type="decimal" name="reserved_qty" scale="4" precision="12" unsigned="false" nullable="false" default="0" comment="Reservation Sum Found"/>
+        <column xsi:type="decimal" name="difference" scale="4" precision="12" unsigned="false" nullable="false" default="0" comment="Difference"/>
+        <column xsi:type="decimal" name="compensation_qty" scale="4" precision="12" unsigned="false" nullable="false" default="0" comment="Compensation Quantity"/>
+        <column xsi:type="smallint" name="status" unsigned="true" nullable="false" identity="false" default="0" comment="0 Open 1 Compensated"/>
+        <column xsi:type="timestamp" name="detected_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Detected At"/>
+        <column xsi:type="timestamp" name="compensated_at" on_update="false" nullable="true" comment="Compensated At"/>
+        <column xsi:type="varchar" name="compensated_by" nullable="false" length="255" default="" comment="Admin Username"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="issue_id"/>
+        </constraint>
+        <index referenceId="MCONNECT_SALABLE_QTY_ISSUE_STATUS" indexType="btree">
+            <column name="status"/>
+        </index>
+        <index referenceId="MCONNECT_SALABLE_QTY_ISSUE_SKU" indexType="btree">
+            <column name="sku"/>
+        </index>
+        <index referenceId="MCONNECT_SALABLE_QTY_ISSUE_ORDER_INCREMENT_ID" indexType="btree">
+            <column name="order_increment_id"/>
+        </index>
+        <index referenceId="MCONNECT_SALABLE_QTY_ISSUE_ORDER_IS_FINAL" indexType="btree">
+            <column name="order_is_final"/>
+        </index>
+    </table>
+    <table name="mconnect_salable_qty_compensation" resource="default" engine="innodb" comment="M-Connect Salable Qty Compensation Log">
+        <column xsi:type="int" name="log_id" unsigned="true" nullable="false" identity="true" comment="Log ID"/>
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="true" identity="false" comment="Order Entity ID"/>
+        <column xsi:type="varchar" name="order_increment_id" nullable="false" length="50" default="" comment="Order Increment ID"/>
+        <column xsi:type="int" name="stock_id" unsigned="true" nullable="false" identity="false" default="0" comment="Stock ID"/>
+        <column xsi:type="varchar" name="sku" nullable="false" length="64" default="" comment="SKU"/>
+        <column xsi:type="decimal" name="quantity" scale="4" precision="12" unsigned="false" nullable="false" default="0" comment="Compensation Quantity"/>
+        <column xsi:type="varchar" name="admin_user" nullable="false" length="255" default="" comment="Admin Username"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="log_id"/>
+        </constraint>
+        <index referenceId="MCONNECT_SALABLE_QTY_COMPENSATION_CREATED_AT" indexType="btree">
+            <column name="created_at"/>
+        </index>
+        <index referenceId="MCONNECT_SALABLE_QTY_COMPENSATION_SKU" indexType="btree">
+            <column name="sku"/>
+        </index>
+    </table>
+</schema>

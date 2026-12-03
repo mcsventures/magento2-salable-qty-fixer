@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <mconnect_salable_qty_fixer>
+            <general>
+                <enabled>1</enabled>
+                <bunch_size>50</bunch_size>
+                <time_limit>600</time_limit>
+            </general>
+            <schedule>
+                <enabled>1</enabled>
+            </schedule>
+            <report>
+                <enabled>1</enabled>
+                <recipients/>
+                <sender>general</sender>
+            </report>
+            <compensation>
+                <enabled>0</enabled>
+            </compensation>
+            <log>
+                <retention_days>365</retention_days>
+            </log>
+        </mconnect_salable_qty_fixer>
+    </default>
+</config>

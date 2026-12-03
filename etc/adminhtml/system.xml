@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="mconnect" translate="label" sortOrder="900">
+            <label>M-Connect Media</label>
+        </tab>
+        <section id="mconnect_salable_qty_fixer" translate="label" type="text" sortOrder="260" showInDefault="1" showInWebsite="0" showInStore="0">
+            <class>separator-top</class>
+            <label>Salable Qty Fixer</label>
+            <tab>mconnect</tab>
+            <resource>Mconnect_SalableQtyFixer::config</resource>
+            <group id="general" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>General</label>
+                <comment>Needs Magento Inventory (MSI). Without it the module shows a notice and does nothing. The check page is under Catalog > Inventory > Salable Qty Check.</comment>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>When set to No, no check runs, the cron jobs do nothing and no compensation can be created.</comment>
+                </field>
+                <field id="bunch_size" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Orders per Batch</label>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <comment>Passed to the core Magento check, the same as --bunch-size on inventory:reservation:list-inconsistencies.</comment>
+                </field>
+                <field id="time_limit" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Time Limit for Admin and Cron Checks (Seconds)</label>
+                    <validate>required-entry validate-digits</validate>
+                    <comment>The check stops after this time and the result is marked partial. 0 means no limit. Partial results cannot be used to create compensations. On large stores run bin/magento mconnect:salable-qty:check instead.</comment>
+                </field>
+            </group>
+            <group id="schedule" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Weekly Check</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Runs the check every Sunday at 02:30 server time through Magento cron. Read-only.</comment>
+                </field>
+            </group>
+            <group id="report" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Weekly Email Report</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Email after the weekly check, only when it finds reservation problems.</comment>
+                </field>
+                <field id="recipients" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Send Report To</label>
+                    <comment>Comma separated email addresses. Empty means the General Contact email.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="sender" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Email Sender</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Identity</source_model>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+            <group id="compensation" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Compensations</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Allow Creating Compensations</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>When Yes, admin users with the Create Compensations role resource can add compensation reservations for selected rows. This changes salable quantity. Take a database backup first.</comment>
+                </field>
+            </group>
+            <group id="log" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Compensation Log</label>
+                <field id="retention_days" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Keep Log For (Days)</label>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <comment>A daily cron job deletes older log rows. The compensation reservations themselves stay in inventory_reservation.</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>
