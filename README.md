@@ -125,7 +125,7 @@ bin/magento mconnect:salable-qty:check
 bin/magento inventory:reservation:list-inconsistencies
 ```
 
-The module command exits with 0 when nothing is found and 2 when it finds rows.
+The module command exits with 0 when nothing is found, 2 when it finds rows and 1 on an unexpected error. It also exits with 0 when no check ran: the module is switched off, Magento Inventory is missing, or another check is still running. Read the output before you use the exit code in monitoring. The table on screen stops at 200 rows.
 
 3. Open **Catalog > Inventory > Salable Qty Check** and click **Run check now**. The same rows appear in the grid.
 
