@@ -16,7 +16,7 @@ class Checker
 {
     public const FLAG_CODE = 'mconnect_salable_qty_last_run';
     public const MAX_ROWS = 5000;
-    private const LOCK_NAME = 'mconnect_salable_qty_check';
+    public const LOCK_NAME = 'mconnect_salable_qty_check';
 
     /** Order statuses the core treats as final (GetCompleteOrderStateList). */
     private const FINAL_STATUSES = ['complete', 'closed', 'canceled'];
@@ -102,7 +102,7 @@ class Checker
     private function doRun(string $trigger, int $bunchSize, int $timeLimit): array
     {
         $start = microtime(true);
-        $startedAt = gmdate('Y-m-d H:i:s');
+        $startedAt = $this->reader->getUtcNow();
         $rows = [];
         $partial = false;
         $truncated = false;
@@ -123,6 +123,11 @@ class Checker
             }
         }
 
+        $found = count($rows);
+        $rows = $this->withoutChangedOrders($rows, $startedAt);
+        $changed = $found - count($rows);
+        $total -= $changed;
+
         $this->issueResource->replaceAll($rows);
 
         $orders = [];
@@ -137,6 +142,7 @@ class Checker
             'rows' => $total,
             'saved_rows' => count($rows),
             'orders' => count($orders),
+            'changed_during_check' => $changed,
             'partial' => $partial,
             'truncated' => $truncated,
             'bunch_size' => $bunchSize,
@@ -144,6 +150,36 @@ class Checker
         $this->flagManager->saveFlag(self::FLAG_CODE, $summary);
         $this->logger->info('Salable quantity check finished', $summary);
         return $summary;
+    }
+
+    /**
+     * The core detector loads all reservations once and the orders page by page. An order placed, shipped or
+     * canceled in between looks wrong although it is fine, and an order leaving the open states moves the next
+     * pages, so an untouched open order can be missed (it then has no status). Both kinds are left out.
+     *
+     * @param array<int, array<string, mixed>> $rows
+     * @return array<int, array<string, mixed>>
+     */
+    private function withoutChangedOrders(array $rows, string $startedAt): array
+    {
+        $read = [];
+        foreach ($rows as $row) {
+            if ($row['order_status'] !== '') {
+                $read[$row['order_increment_id']] = true;
+            }
+        }
+        $orders = $this->reader->getOrderChanges(array_column($rows, 'order_increment_id'));
+        return array_values(array_filter($rows, static function (array $row) use ($read, $orders, $startedAt): bool {
+            $order = $orders[$row['order_increment_id']] ?? null;
+            if ($order === null) {
+                return true;
+            }
+            if ($order['changed_at'] >= $startedAt) {
+                return false;
+            }
+            return isset($read[$row['order_increment_id']])
+                || in_array($order['state'], self::FINAL_STATUSES, true);
+        }));
     }
 
     /**

@@ -73,6 +73,41 @@ class ReservationReader
         return (bool)$connection->fetchOne($select);
     }
 
+    public function getUtcNow(): string
+    {
+        return (string)$this->resource->getConnection()->fetchOne('SELECT UTC_TIMESTAMP()');
+    }
+
+    /**
+     * State and last change (order or order item) of the given orders.
+     *
+     * @param string[] $incrementIds
+     * @return array<string, array{state: string, changed_at: string}> keyed by increment ID
+     */
+    public function getOrderChanges(array $incrementIds): array
+    {
+        $connection = $this->resource->getConnection();
+        $result = [];
+        foreach (array_chunk(array_values(array_unique($incrementIds)), 500) as $chunk) {
+            $select = $connection->select()
+                ->from(['o' => $this->resource->getTableName('sales_order')], [
+                    'increment_id' => 'o.increment_id',
+                    'state' => 'MAX(o.state)',
+                    'changed_at' => 'MAX(GREATEST(o.created_at, o.updated_at, COALESCE(i.updated_at, o.updated_at)))',
+                ])
+                ->joinLeft(['i' => $this->resource->getTableName('sales_order_item')], 'i.order_id = o.entity_id', [])
+                ->where('o.increment_id IN (?)', $chunk)
+                ->group('o.increment_id');
+            foreach ($connection->fetchAll($select) as $row) {
+                $result[(string)$row['increment_id']] = [
+                    'state' => (string)$row['state'],
+                    'changed_at' => (string)$row['changed_at'],
+                ];
+            }
+        }
+        return $result;
+    }
+
     /**
      * Orders with this increment ID: list of ['entity_id' => int, 'status' => string].
      *

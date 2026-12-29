@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Mconnect\SalableQtyFixer\Model;
 
+use Magento\Framework\Lock\LockManagerInterface;
 use Mconnect\SalableQtyFixer\Model\ResourceModel\Issue as IssueResource;
 use Psr\Log\LoggerInterface;
 
@@ -13,6 +14,7 @@ class Compensator
 {
     public const MAX_CHECK_AGE_SECONDS = 86400;
     public const MAX_ROWS_PER_REQUEST = 200;
+    private const LOCK_WAIT_SECONDS = 10;
 
     /** @var InventoryBridge */
     private $bridge;
@@ -32,13 +34,17 @@ class Compensator
     /** @var LoggerInterface */
     private $logger;
 
+    /** @var LockManagerInterface */
+    private $lockManager;
+
     public function __construct(
         InventoryBridge $bridge,
         ReservationReader $reader,
         IssueResource $issueResource,
         Checker $checker,
         Config $config,
-        LoggerInterface $logger
+        LoggerInterface $logger,
+        LockManagerInterface $lockManager
     ) {
         $this->bridge = $bridge;
         $this->reader = $reader;
@@ -46,6 +52,7 @@ class Compensator
         $this->checker = $checker;
         $this->config = $config;
         $this->logger = $logger;
+        $this->lockManager = $lockManager;
     }
 
     /**
@@ -87,8 +94,19 @@ class Compensator
             return [['issue_id' => 0, 'ok' => false, 'message' => $block]];
         }
         $issueIds = array_slice(array_values(array_unique(array_filter(array_map('intval', $issueIds)))), 0, self::MAX_ROWS_PER_REQUEST);
-        foreach ($this->issueResource->getRowsByIds($issueIds) as $row) {
-            $results[] = $this->compensateRow($row, $adminUser);
+        if (!$this->lockManager->lock(Checker::LOCK_NAME, self::LOCK_WAIT_SECONDS)) {
+            return [[
+                'issue_id' => 0,
+                'ok' => false,
+                'message' => (string)__('A check or another compensation is running. Try again later.'),
+            ]];
+        }
+        try {
+            foreach ($this->issueResource->getRowsByIds($issueIds) as $row) {
+                $results[] = $this->compensateRow($row, $adminUser);
+            }
+        } finally {
+            $this->lockManager->unlock(Checker::LOCK_NAME);
         }
         return $results;
     }
@@ -121,6 +139,11 @@ class Compensator
                 return $this->result($issueId, false, (string)__('%1: more than one order has this number. Skipped, fix it by hand.', $label));
             }
             $orderId = (int)$orders[0]['entity_id'];
+
+            $change = $this->reader->getOrderChanges([$increment])[$increment] ?? null;
+            if ($change !== null && $change['changed_at'] >= (string)$row['detected_at']) {
+                return $this->result($issueId, false, (string)__('%1: the order changed since the check. Run the check again.', $label));
+            }
 
             $currentSum = $this->reader->getOrderReservationSum($stockId, $sku, $increment, $orderId);
             if (abs($currentSum - round((float)$row['reserved_qty'], 4)) > 0.00005) {

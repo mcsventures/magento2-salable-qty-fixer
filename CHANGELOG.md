@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- Orders placed, shipped or canceled while a check runs are no longer reported as wrong, and neither are open orders the core check skipped.
+- An order that changed after the check is refused when you create compensations.
+- Two admins who submit the same rows at the same time create one compensation per row, not two.
+
 ## 1.0.0 - 2026-12-28
 - First release.
 - Admin page Catalog > Inventory > Salable Qty Check that runs the core Magento Inventory reservation check (the same one as `bin/magento inventory:reservation:list-inconsistencies`) and lists order, order status, stock ID, SKU, expected reservations, reservations found, difference and the compensation to add.
