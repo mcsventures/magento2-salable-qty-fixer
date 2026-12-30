@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 - 2027-01-01
 - Orders placed, shipped or canceled while a check runs are no longer reported as wrong, and neither are open orders the core check skipped.
 - An order that changed after the check is refused when you create compensations.
 - Two admins who submit the same rows at the same time create one compensation per row, not two.
