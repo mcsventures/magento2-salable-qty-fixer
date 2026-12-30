@@ -39,7 +39,11 @@ class Run extends Action implements HttpPostActionInterface
         }
         try {
             $summary = $this->checker->run('admin');
-            if ((int)$summary['rows'] === 0) {
+            if ((int)$summary['rows'] === 0 && !empty($summary['partial'])) {
+                $this->messageManager->addWarningMessage(
+                    __('The check stopped at the time limit after %1 seconds. No reservation problems found so far, but not all orders were checked.', $summary['seconds'])
+                );
+            } elseif ((int)$summary['rows'] === 0) {
                 $this->messageManager->addSuccessMessage(
                     __('Check finished in %1 seconds. No reservation problems found.', $summary['seconds'])
                 );

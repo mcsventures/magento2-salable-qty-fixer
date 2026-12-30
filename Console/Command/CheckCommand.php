@@ -71,6 +71,10 @@ class CheckCommand extends Command
             return Cli::RETURN_FAILURE;
         }
 
+        if ((int)$summary['rows'] === 0 && !empty($summary['partial'])) {
+            $output->writeln(sprintf('<comment>Stopped at the time limit (%.1fs). No reservation problems found so far, but not all orders were checked.</comment>', $summary['seconds']));
+            return Cli::RETURN_SUCCESS;
+        }
         if ((int)$summary['rows'] === 0) {
             $output->writeln(sprintf('<info>No reservation problems found (%.1fs).</info>', $summary['seconds']));
             return Cli::RETURN_SUCCESS;

@@ -4,6 +4,7 @@
 - Orders placed, shipped or canceled while a check runs are no longer reported as wrong, and neither are open orders the core check skipped.
 - An order that changed after the check is refused when you create compensations.
 - Two admins who submit the same rows at the same time create one compensation per row, not two.
+- A check that stops at the time limit before it finds a row now says so. The button and the command said "No reservation problems found".
 
 ## 1.0.0 - 2026-12-28
 - First release.
