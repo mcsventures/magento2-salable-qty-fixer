@@ -88,7 +88,7 @@ With Enabled set to No, no check runs, the cron jobs do nothing and no compensat
 | | |
 |---|---|
 | Magento | Open Source or Adobe Commerce 2.4.4 or later, with Magento Inventory (MSI) enabled for the check |
-| Tested on | 2.4.8 (without MSI: notice only) and 2.4.9 (with MSI). The changes in 1.0.1: with the core Inventory classes on a test database, not yet in a full store |
+| Tested on | 2.4.8 (without MSI: notice only) and 2.4.9 (with MSI) |
 | PHP | 7.4 or later (any version your Magento release supports) |
 | Modules | `Magento_Backend`, `Magento_Catalog`, `Magento_Config`, `Magento_Email`, `Magento_Sales`, `Magento_Store`; for the check `Magento_InventoryReservationCli`, `Magento_InventoryReservations`, `Magento_InventorySales` |
 
