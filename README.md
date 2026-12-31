@@ -96,8 +96,9 @@ Magento cron must run for the weekly check and the log cleanup.
 
 ## Install with Composer
 
+The module is on [Packagist](https://packagist.org/packages/mconnect/module-salable-qty-fixer), so Composer finds it without extra settings.
+
 ```bash
-composer config repositories.magento2-salable-qty-fixer vcs https://github.com/mcsventures/magento2-salable-qty-fixer
 composer require mconnect/module-salable-qty-fixer:^1.0
 bin/magento module:enable Mconnect_SalableQtyFixer
 bin/magento setup:upgrade
